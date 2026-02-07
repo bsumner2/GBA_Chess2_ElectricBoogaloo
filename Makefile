@@ -21,7 +21,7 @@ BIN=./bin
 INC=./include
 LIB=./lib
 LIBGBADEV=GBA_Dev
-LIBINC=./lib/include
+LIBINC=./lib/GBA_Dev/include
 
 ROM_C_OBJS=$(shell find $(SRC) -type f -iname '*.c' | sed 's-\./src-\./bin-g' | sed 's/\.c/\.o/g')
 GROM_C_OBJS=$(shell find $(SRC) -type f -iname '*.c' | sed 's-\./src-\./bin-g' | sed 's/\.c/\.debug\.o/g')
@@ -82,8 +82,8 @@ IWRAM_CFLAGS=$(CFLAGS_BASE) $(IARCH) -mlong-calls -O2
 GEWRAM_CFLAGS=$(GCFLAGS_BASE) $(ARCH) -mlong-calls -O2
 EWRAM_CFLAGS=$(GCFLAGS_BASE) $(ARCH) -mlong-calls -O2
 
-LDFLAGS=$(ARCH) $(SPECS) -L$(LIB) -l$(LIBGBADEV)
-GLDFLAGS=-g $(ARCH) $(SPECS) -L$(LIB) -l$(LIBGBADEV)
+LDFLAGS=$(ARCH) $(SPECS) -L$(LIB)/GBA_Dev/bin -l$(LIBGBADEV)
+GLDFLAGS=-g $(ARCH) $(SPECS) -L$(LIB)/GBA_Dev/bin -l$(LIBGBADEV)
 
 ASFLAGS=-xassembler-with-cpp -I$(INC) -I$(LIBINC) $(PROJECT_MACROS)
 GASFLAGS=-g -xassembler-with-cpp -I$(INC) -I$(LIBINC) $(GPROJECT_MACROS)
@@ -99,22 +99,28 @@ else
 endif
 
 
-.PHONY: build clean
+
 
 #-------------------------------Build----------------------------------------------------------------------
+
+.PHONY: $(LIBGBADEV) build clean
 
 .SILENT:
 
 test: clean build
 	$(MGBA) $(BIN)/$(TARGET).gba
 
+$(LIBGBADEV):
+	make -C $(LIB)/$@ build PROJ_NAME=GBA_Dev
+
+
 debug: clean gbuild
 	$(MGBA) -g $(BIN)/$(TARGET).debug.elf &
 	$(DB) $(DBFLAGS)
 
-gbuild: $(SRCS) $(BIN) $(TARGET).debug.elf
+gbuild: $(LIBGBADEV) $(SRCS) $(BIN) $(TARGET).debug.elf
 
-build: $(SRCS) $(BIN) $(TARGET).gba
+build: $(LIBGBADEV) $(SRCS) $(BIN) $(TARGET).gba
 
 $(IWRAM_SRC) $(EWRAM_SRC) $(SRC) $(ASM) $(BIN):
 	mkdir -p $@
@@ -178,6 +184,7 @@ clean:
 	@rm -fv $(BIN)/*.elf
 	@rm -fv $(BIN)/*.o
 	@rm -fv $(BIN)/*.gba
+	make -C $(LIB)/GBA_Dev clean clean_release
 
 clean_saves:
 	@rm -fv $(BIN)/*.sav

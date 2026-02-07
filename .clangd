@@ -2,7 +2,7 @@
 CompileFlags:
   Add: [ -xc, -std=c23, -O2, -Wall, -Wextra, -Wno-empty-translation-unit,
     -Wno-unknown-attributes, -pedantic, -I../include,
-    -I/opt/devkitpro/devkitARM/arm-none-eabi/include, -I../lib/include,
+    -I/opt/devkitpro/devkitARM/arm-none-eabi/include, -I../lib/GBA_Dev/include,
     -DEWRAM_STACK_BUFFER_SIZE=(100<<10), -DMAX_MOVES=272, -DMAX_DEPTH=20, -DCHESS_TTABLE_SIZE=(1<<12)
   ]
   Compiler: arm-none-eabi-gcc
@@ -13,7 +13,7 @@ If:
 CompileFlags:
   Add: [ -xc++, -std=c++23, -O2, -Wall, -Wextra, -Wno-empty-translation-unit,
         -Wno-unknown-attributes, -pedantic, -I../include,
-        -I/opt/devkitpro/devkitARM/arm-none-eabi/include, -I../lib/include,
+        -I/opt/devkitpro/devkitARM/arm-none-eabi/include, -I../lib/GBA_Dev/include,
         -DEWRAM_STACK_BUFFER_SIZE=(100<<10), -DMAX_MOVES=272, -DMAX_DEPTH=20 -DCHESS_TTABLE_SIZE=(1<<12)
   ]
   Compiler: arm-none-eabi-g++

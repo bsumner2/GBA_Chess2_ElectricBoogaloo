@@ -1,0 +1,3 @@
+[submodule "lib/GBA_Dev"]
+	path = lib/GBA_Dev
+	url = git@github.com:bsumner2/GBA_Dev.git

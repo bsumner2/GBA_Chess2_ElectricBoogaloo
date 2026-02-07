@@ -72,8 +72,8 @@ int main(void) {
   chess_game_ctx = Chess_Board_Init_State;
 
   Chess_Gfx_MasterSetup(&chess_game_ctx, &CHESS_GAME_COLORSCHEME);
-  //Chess_Move_t move = Chess_Engine_PromptUserForMove(&chess_game_ctx);
-  Chess_Move_t move  = Chess_AI_Search(&chess_game_ctx, 0);
+  Chess_Move_t move = Chess_Engine_PromptUserForMove(&chess_game_ctx);
+  //Chess_Move_t move  = Chess_AI_Search(&chess_game_ctx, 0);
   Chess_Engine_Ensuref(0, "Move: %s\x1b[34m->\x1b[0m%s\n"
       "Moving Piece: \x1b[35m%s\x1b[0m\t"
       "Captured Piece: \x1b[36m%s\x1b[0m\n"

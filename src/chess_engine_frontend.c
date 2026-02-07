@@ -379,7 +379,7 @@ Chess_Move_t Chess_Engine_PromptUserForMove(const Chess_BoardState_t *state) {
                                 CHESS_PIECE_TYPE_QUEEN<<2,
                                 PAL16_BANK,
                                 SEL_OBJ_PALBANK);
-      OAM_Copy(OAM_ATTR+33, &objs->attrs+33, 1);
+      OAM_Copy(OAM_ATTR+33, objs+33, 1);
 
       do {
         kin = Key_Sync(KEY_DPAD_HORIZONTAL, KEY_A);
@@ -396,12 +396,12 @@ Chess_Move_t Chess_Engine_PromptUserForMove(const Chess_BoardState_t *state) {
           objs[33].raw &= OBJ_ATTR_FIELD_RESET_MASK(REGULAR, SPRITE_IDX);
           objs[33].raw 
             |= OBJ_ATTR_VALUE(REGULAR, SPRITE_IDX, PROMO_TYPES[tmp]<<2);
-          OAM_Copy(OAM_ATTR+33, &objs->attrs+33, 1);
+          OAM_Copy(OAM_ATTR+33, objs+33, 1);
         }
       } while (1);
       objs[33] = orig;
 
-      OAM_Copy(OAM_ATTR+33, &objs->attrs+33, 1);
+      OAM_Copy(OAM_ATTR+33, objs+33, 1);
       tmp &= 3;  // j.i.c
       mv |= Chess_Move_Construct(FLAGS, MOVE_FLAG_PROMO_QUEEN<<tmp);
     }

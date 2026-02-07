@@ -129,7 +129,7 @@ bool Chess_Gfx_Pieces_SetupObjAttributes(const Chess_BoardState_t *init_state) {
   }
 
   
-  OAM_Copy(OAM_ATTR, (Obj_Attr_t*)objs, 32);
+  OAM_Copy(OAM_ATTR, objs, 32);
   return true;
 }
 
@@ -164,14 +164,14 @@ void Chess_Gfx_SelObjs_Init(void) {
     }*/
   objs[32].raw = OBJ_STATIC.raw;
   objs[33].raw = OBJ_STATIC.raw;
-  OAM_Copy(&OAM_ATTR[32], (Obj_Attr_t*)&objs[32], 2);
+  OAM_Copy(&OAM_ATTR[32], &objs[32], 2);
 }
 
 
 bool Chess_Gfx_Pieces_Init(const Chess_BoardState_t *init_state) {
-  if (!OAM_Init((Obj_Attr_t*)objs, 36))
+  if (!OAM_Init(objs, 36))
     return false;
-  OAM_Copy(&OAM_ATTR[32], (Obj_Attr_t*)objs, 32);
+  OAM_Copy(&OAM_ATTR[32], objs, 32);
   OAM_Copy(&OAM_ATTR[64], OAM_ATTR, 64);
   Chess_Gfx_Pieces_SetupObjPieceTiles(ctx.current_font,
                                       CHESS_GLYPH_PAWN,
@@ -288,7 +288,7 @@ void Chess_Gfx_SelObjs_Update(u32 square, BOOL is_dest) {
   if (!(~square)) {
     objs[32].raw |= OBJ_ATTR_FLAG(REGULAR, DISABLE);
     objs[33].raw |= OBJ_ATTR_FLAG(REGULAR, DISABLE);
-    OAM_Copy(&OAM_ATTR[32], (Obj_Attr_t*)&objs[32], 2);
+    OAM_Copy(&OAM_ATTR[32], &objs[32], 2);
     return;
   }
   objs[sel_idx].raw &= OBJ_ATTR_FLAG_RESET_MASK(REGULAR, DISABLE)
@@ -298,7 +298,7 @@ void Chess_Gfx_SelObjs_Update(u32 square, BOOL is_dest) {
                                        Chess_Board_Square_GetX(square),
                                        Y,
                                        Chess_Board_Square_GetY(square));
-  OAM_Copy(&OAM_ATTR[sel_idx], (Obj_Attr_t*)&objs[sel_idx], 1);
+  OAM_Copy(&OAM_ATTR[sel_idx], &objs[sel_idx], 1);
 }
 
 /*  PAL_MEM_BG[0x00] = 0;

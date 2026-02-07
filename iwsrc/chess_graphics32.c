@@ -73,7 +73,7 @@ static IWRAM_CODE void Chess_Gfx_AnimateKnightMove(u32 move) {
       xoff = -xoff;
     knight->attrs.attr0.regular.y =YORIGIN+yoff;
     knight->attrs.attr1.regular.x = XORIGIN+xoff;
-    OAM_Copy(&OAM_ATTR[spr_idx], (Obj_Attr_t*)knight, 1UL);
+    OAM_Copy(&OAM_ATTR[spr_idx], knight, 1UL);
     SUPERVISOR_CALL(0x05);
   }
   // Due to iffiness of non-whole number maths, snap knight position to expected
@@ -83,7 +83,7 @@ static IWRAM_CODE void Chess_Gfx_AnimateKnightMove(u32 move) {
   // case let's force it
   knight->attrs.attr0.regular.y = YDEST;
   knight->attrs.attr1.regular.x = XDEST;
-  OAM_Copy(&OAM_ATTR[spr_idx], (Obj_Attr_t*)knight, 1UL);
+  OAM_Copy(&OAM_ATTR[spr_idx], knight, 1UL);
   sprite_map[Chess_Move_Get_Field(ORIGIN, move)] =
     ((Chess_Gfx_PieceRender_Sprite_t) {CHESS_PIECE_TYPE_EMPTY_U, CHESS_PIECE_TYPE_EMPTY_U});
   sprite_map[Chess_Move_Get_Field(DEST, move)] =
@@ -100,12 +100,12 @@ static IWRAM_CODE void Chess_Gfx_AnimateQueenSideCastleMove(u32 rank) {
       king_oam_idx = spr_table[rank][E1].oam_idx;
   Chess_Engine_Assert(CHESS_PIECE_TYPE_ROOK==(spr_table[rank][A1].piece_data&CHESS_PIECE_TYPE_MASK));
   Chess_Engine_Assert(CHESS_PIECE_TYPE_KING==(spr_table[rank][E1].piece_data&CHESS_PIECE_TYPE_MASK));
-  Obj_Attr_t *rook=&objs[rook_oam_idx].attrs, *king = &objs[king_oam_idx].attrs;
+  Obj_Attr_u *rook=&objs[rook_oam_idx], *king = &objs[king_oam_idx];
   for (u32 i=0; ChessSprites_Glyph_Dims>i; ++i) {
-    rook->attr1.regular.x += 3;
-    king->attr1.regular.x -= 2;
-    OAM_Copy(&OAM_ATTR[rook_oam_idx], (Obj_Attr_t*)rook, 1);
-    OAM_Copy(&OAM_ATTR[king_oam_idx], (Obj_Attr_t*)king, 1);
+    rook->attrs.attr1.regular.x += 3;
+    king->attrs.attr1.regular.x -= 2;
+    OAM_Copy(&OAM_ATTR[rook_oam_idx], rook, 1);
+    OAM_Copy(&OAM_ATTR[king_oam_idx], king, 1);
     SUPERVISOR_CALL(0x05);
   }
 
@@ -127,12 +127,12 @@ static IWRAM_CODE void Chess_Gfx_AnimateKingSideCastleMove(u32 rank) {
       king_oam_idx = spr_table[rank][E1].oam_idx;
   Chess_Engine_Assert(CHESS_PIECE_TYPE_ROOK==(spr_table[rank][H1].piece_data&CHESS_PIECE_TYPE_MASK));
   Chess_Engine_Assert(CHESS_PIECE_TYPE_KING==(spr_table[rank][E1].piece_data&CHESS_PIECE_TYPE_MASK));
-  Obj_Attr_t *rook=&objs[rook_oam_idx].attrs, *king = &objs[king_oam_idx].attrs;
+  Obj_Attr_u *rook=&objs[rook_oam_idx], *king = &objs[king_oam_idx];
   for (u32 i=0; ChessSprites_Glyph_Dims>i; ++i) {
-    rook->attr1.regular.x -= 2;
-    king->attr1.regular.x += 2;
-    OAM_Copy(&OAM_ATTR[rook_oam_idx], (Obj_Attr_t*)rook, 1);
-    OAM_Copy(&OAM_ATTR[king_oam_idx], (Obj_Attr_t*)king, 1);
+    rook->attrs.attr1.regular.x -= 2;
+    king->attrs.attr1.regular.x += 2;
+    OAM_Copy(&OAM_ATTR[rook_oam_idx], rook, 1);
+    OAM_Copy(&OAM_ATTR[king_oam_idx], king, 1);
     SUPERVISOR_CALL(0x05);
   }
 
@@ -151,14 +151,14 @@ static IWRAM_CODE void Chess_Gfx_AnimateLinearMove(Chess_Move_t move) {
   Chess_Gfx_PieceRender_Sprite_t piece = sprite_map[ORIGIN];
   Chess_Engine_Assert(piece.piece_data==Chess_Move_Get_Field(ATTACKER, move));
   u32 piece_oidx = piece.oam_idx;
-  Obj_Attr_t *piece_attr = &objs[piece_oidx].attrs;
+  Obj_Attr_u *piece_attr = &objs[piece_oidx];
   i32 delta_x = (DEST&7) - (ORIGIN&7),
       delta_y = (DEST>>3) - (ORIGIN>>3);
   delta_x/=ChessSprites_Glyph_Dims;
   delta_y/=ChessSprites_Glyph_Dims;
   for (u32 i=0; ChessSprites_Glyph_Dims > i; ++i) {
-    piece_attr->attr0.regular.y+=delta_y;
-    piece_attr->attr1.regular.x+=delta_x;
+    piece_attr->attrs.attr0.regular.y+=delta_y;
+    piece_attr->attrs.attr1.regular.x+=delta_x;
     OAM_Copy(&OAM_ATTR[piece_oidx], piece_attr, 1);
   }
   sprite_map[DEST] = piece;
@@ -178,11 +178,11 @@ static IWRAM_CODE int Chess_Gfx_CapturedSpritesSort(const void *a,
 static IWRAM_CODE void Chess_Gfx_UpdateCaptures(u32 cap_piece) {
   Chess_Gfx_PieceRender_Sprite_t spr = sprite_map[cap_piece];
   Chess_Engine_Assert(spr.piece_data!=CHESS_PIECE_TYPE_EMPTY);
-  Obj_Attr_t **caps;
+  Obj_Attr_u **caps;
   u32 team = spr.piece_data&CHESS_PIECE_TYPE_BLACK_FLAGBIT?1:0,
       capcount = team?captured_count_black++:captured_count_white++;
-  caps = (Obj_Attr_t**)captureds[team];
-  caps[capcount++] = &objs[spr.oam_idx].attrs;
+  caps = (Obj_Attr_u**)captureds[team];
+  caps[capcount++] = &objs[spr.oam_idx];
   qsort(caps, capcount, sizeof(void*), Chess_Gfx_CapturedSpritesSort);
   sprite_map[cap_piece] = (Chess_Gfx_PieceRender_Sprite_t){CHESS_PIECE_TYPE_EMPTY_U, CHESS_PIECE_TYPE_EMPTY_U};
   if (capcount < (SCREEN_HEIGHT/ChessSprites_Glyph_Dims)) {
@@ -193,9 +193,9 @@ static IWRAM_CODE void Chess_Gfx_UpdateCaptures(u32 cap_piece) {
       x_ofs += ChessSprites_Glyph_Dims*RANK_COUNT;
     }
     for (u32 i=0; capcount>i; ++i, y_ofs+=dy) {
-      caps[i]->attr1.regular.x = x_ofs;
-      caps[i]->attr0.regular.y = y_ofs;
-      OAM_Copy(&OAM_ATTR[((UIPTR_T)caps[i] - (UIPTR_T)&objs[0])/sizeof(Obj_Attr_u)], (Obj_Attr_t*)caps[i], 1);
+      caps[i]->attrs.attr1.regular.x = x_ofs;
+      caps[i]->attrs.attr0.regular.y = y_ofs;
+      OAM_Copy(&OAM_ATTR[((UIPTR_T)caps[i] - (UIPTR_T)&objs[0])/sizeof(Obj_Attr_u)], caps[i], 1);
     }
     return;
   }
@@ -208,9 +208,9 @@ static IWRAM_CODE void Chess_Gfx_UpdateCaptures(u32 cap_piece) {
     x_ofs += ChessSprites_Glyph_Dims*RANK_COUNT + (ChessSprites_Glyph_Dims<<1);
   }
   for (u32 i=0; capcount>i; ++i) {
-    caps[i]->attr1.regular.x = x_ofs;
-    caps[i]->attr0.regular.y = y_ofs;
-    OAM_Copy(&OAM_ATTR[((UIPTR_T)caps[i] - (UIPTR_T)&objs[0])/sizeof(Obj_Attr_u)], (Obj_Attr_t*)caps[i], 1);
+    caps[i]->attrs.attr1.regular.x = x_ofs;
+    caps[i]->attrs.attr0.regular.y = y_ofs;
+    OAM_Copy(&OAM_ATTR[((UIPTR_T)caps[i] - (UIPTR_T)&objs[0])/sizeof(Obj_Attr_u)], caps[i], 1);
     if (9==i) {
       y_ofs = Y_OFS_ORIGIN;
       x_ofs += dx;
@@ -285,5 +285,5 @@ IWRAM_CODE void Chess_Gfx_AnimateMove(Chess_Move_t move) {
   sprite_map[dest].piece_data = pt;
   oam_idx = sprite_map[dest].oam_idx;
   objs[oam_idx].attrs.attr2.sprite_idx = (pt<<2)&0x1C;
-  OAM_Copy(&OAM_ATTR[oam_idx], (Obj_Attr_t*)&objs[oam_idx], 1);
+  OAM_Copy(&OAM_ATTR[oam_idx], &objs[oam_idx], 1);
 }
